@@ -1,8 +1,8 @@
 #EXTM3U
 #EXT-X-VERSION:3
 #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=1500000,RESOLUTION=1920x1080
-https://ciner-live.ercdn.net/showmax/showmax_1080p.m3u8?e=1796386784&st=4en5Jae84dIVZ3xl2c-IYg&tv=1
+https://ciner-live.ercdn.net/showmax/showmax_1080p.m3u8?e=1796394068&st=iD_a0m4ShU0TxnmYltG7jA&tv=1
 #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=1200000,RESOLUTION=1280x720
-https://ciner-live.ercdn.net/showmax/showmax_720p.m3u8?e=1796386784&st=4en5Jae84dIVZ3xl2c-IYg&tv=1
+https://ciner-live.ercdn.net/showmax/showmax_720p.m3u8?e=1796394068&st=iD_a0m4ShU0TxnmYltG7jA&tv=1
 #EXT-X-STREAM-INF:PROGRAM-ID=1,BANDWIDTH=600000,RESOLUTION=640x360
-https://ciner-live.ercdn.net/showmax/showmax_360p.m3u8?e=1796386784&st=4en5Jae84dIVZ3xl2c-IYg&tv=1
+https://ciner-live.ercdn.net/showmax/showmax_360p.m3u8?e=1796394068&st=iD_a0m4ShU0TxnmYltG7jA&tv=1
