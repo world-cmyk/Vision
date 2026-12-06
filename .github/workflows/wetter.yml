@@ -1,7 +1,5 @@
 name: Wetter-Sender
 
-# Alle 15 Minuten: Wetterseite (index.html) fotografieren, daraus ein 10-Sekunden-Video ohne Ton machen
-# und in den Zweig "wetter" legen. Der Worker 00-start spielt es als Sender /wetter.m3u8 endlos ab.
 on:
   schedule:
     - cron: "*/15 * * * *"
@@ -21,12 +19,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Schriften und ffmpeg
+      - name: Chrome, Schriften und ffmpeg installieren
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-color-emoji ffmpeg > /dev/null
+          sudo apt-get install -y -qq wget fonts-noto-color-emoji ffmpeg > /dev/null
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y -qq ./google-chrome-stable_current_amd64.deb > /dev/null
 
-      - name: Wetterdaten holen (mit Wiederholungen)
+      - name: Wetterdaten holen und tv.html bauen
         run: |
           curl -fsS --retry 6 --retry-delay 5 --retry-all-errors -o wetter.json \
             "https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=9.99&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=5"
@@ -34,12 +34,16 @@ jobs:
 
       - name: Wetterseite fotografieren
         run: |
+          python3 -m http.server 8765 --directory "$PWD" >/dev/null 2>&1 &
+          SERVER_PID=$!
+          sleep 1
           google-chrome --headless=new --disable-gpu --hide-scrollbars --no-sandbox \
             --window-size=1280,720 --virtual-time-budget=20000 --lang=de-DE \
-            --screenshot="$PWD/wetter.png" "file://$PWD/tv.html?tv=1"
+            --screenshot="$PWD/wetter.png" "http://127.0.0.1:8765/tv.html?tv=1"
+          kill $SERVER_PID || true
           ls -l wetter.png
 
-      - name: Video erzeugen (10 Sekunden, ohne Ton)
+      - name: Video erzeugen (10 Sekunden)
         run: |
           ffmpeg -hide_banner -loglevel error -y \
             -loop 1 -framerate 25 -t 10 -i wetter.png \
@@ -50,7 +54,8 @@ jobs:
 
       - name: In Zweig "wetter" ablegen
         run: |
-          mkdir out && cp wetter.ts wetter.png out/ && cd out
+          mkdir -p out && cp wetter.ts wetter.png out/
+          cd out
           git init -q -b wetter
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
