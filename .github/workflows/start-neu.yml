@@ -1,0 +1,34 @@
+name: Start neu anlegen (einmalig)
+
+# Laeuft nur einmal, wenn diese Datei in main gespeichert wird:
+# legt den Zweig "start" ohne Vorgeschichte neu an (nur README.md, index.html, Wetter-Automatik)
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/start-neu.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  neu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dateien aus start holen
+        run: |
+          git clone -q --depth 1 --branch start "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" alt
+          ls -la alt alt/.github/workflows
+
+      - name: Zweig start ohne Vorgeschichte neu anlegen
+        run: |
+          mkdir neu && cd neu
+          git init -q -b start
+          cp ../alt/README.md ../alt/index.html .
+          mkdir -p .github/workflows
+          cp ../alt/.github/workflows/wetter.yml .github/workflows/
+          git config user.name "world-cmyk"
+          git config user.email "world-cmyk@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Wetter Hamburg"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:start
+          git log --oneline
