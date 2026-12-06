@@ -26,11 +26,17 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-color-emoji ffmpeg > /dev/null
 
+      - name: Wetterdaten holen (mit Wiederholungen)
+        run: |
+          curl -fsS --retry 6 --retry-delay 5 --retry-all-errors -o wetter.json \
+            "https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=9.99&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=5"
+          python3 -c "import json;d=open('wetter.json').read();json.loads(d);h=open('index.html',encoding='utf-8').read();open('tv.html','w',encoding='utf-8').write(h.replace('<script>','<script>window.WETTER='+d+';</script><script>',1))"
+
       - name: Wetterseite fotografieren
         run: |
           google-chrome --headless=new --disable-gpu --hide-scrollbars --no-sandbox \
             --window-size=1280,720 --virtual-time-budget=20000 --lang=de-DE \
-            --screenshot="$PWD/wetter.png" "file://$PWD/index.html?tv=1"
+            --screenshot="$PWD/wetter.png" "file://$PWD/tv.html?tv=1"
           ls -l wetter.png
 
       - name: Video erzeugen (10 Sekunden, ohne Ton)
