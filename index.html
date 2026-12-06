@@ -15,7 +15,9 @@ var W={0:["Klar","☀️"],1:["Überwiegend klar","🌤️"],2:["Teilweise bewö
 function w(c){return W[c]||["",""];}
 var TV=/[?&]tv=1/.test(location.search);if(TV)document.body.className="tv";
 document.getElementById("dt").textContent=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Berlin"})+(TV?" · Stand "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Berlin"})+" Uhr":"");
-fetch("https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=9.99&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=5").then(function(r){return r.json();}).then(function(j){
+var U="https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=9.99&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=5";
+function get(n){return fetch(U).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(e){if(n>0)return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return get(n-1);});throw e;});}
+(window.WETTER?Promise.resolve(window.WETTER):get(3)).then(function(j){
  var c=j.current,x=w(c.weather_code);document.getElementById("ic").textContent=x[1];document.getElementById("t").textContent=Math.round(c.temperature_2m)+"°";document.getElementById("d").textContent=x[0];
  document.getElementById("m").textContent="Wind "+Math.round(c.wind_speed_10m)+" km/h · Luftfeuchte "+c.relative_humidity_2m+" %";
  var h="";for(var i=0;i<j.daily.time.length;i++){var y=w(j.daily.weather_code[i]);var n=i?new Date(j.daily.time[i]+"T12:00").toLocaleDateString("de-DE",{weekday:"short"}):"Heute";h+="<div class=\"day\"><b>"+n+"</b><div class=\"i\">"+y[1]+"</div>"+Math.round(j.daily.temperature_2m_max[i])+"° <span class=\"lo\">"+Math.round(j.daily.temperature_2m_min[i])+"°</span></div>";}
